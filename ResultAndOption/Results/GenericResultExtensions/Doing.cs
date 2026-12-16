@@ -105,7 +105,11 @@ public static class Doing
     public static Result Do<T>(this in Result<T> result, Action<T> function) where T : notnull
 
     {
-        if (result.Succeeded) function(result.Data);
+        if (result.Succeeded) 
+        {
+          function(result.Data);
+          return Result.Ok();
+        }
         return Result.Fail(result.CustomError);
     }
 }
