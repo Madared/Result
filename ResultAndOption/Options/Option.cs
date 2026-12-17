@@ -5,7 +5,7 @@ namespace ResultAndOption.Options;
 /// <summary>
 /// Representation for an optional value
 /// </summary>
-public readonly struct Option<T> where T : notnull
+public readonly struct Option<T> : IEquatable<Option<T>> where T : notnull
 {
     private readonly T? _data;
     private readonly bool _isNone;
@@ -122,4 +122,48 @@ public readonly struct Option<T> where T : notnull
     /// <param name="data">Non null value to convert</param>
     /// <returns>Full option</returns>
     public static implicit operator Option<T>(T data) => Some(data);
+
+    /// <summary>
+    /// Checks equality with another option by emptiness or held value
+    /// </summary>
+    /// <param name="other">Option to compare with</param>
+    /// <returns>True when both are empty or both hold equal data</returns>
+    public bool Equals(Option<T> other)
+    {
+        if (IsNone() || other.IsNone())
+        {
+            return IsNone() && other.IsNone();
+        }
+
+        return EqualityComparer<T>.Default.Equals(Data, other.Data);
+    }
+
+    /// <summary>
+    /// Checks equality with another object
+    /// </summary>
+    /// <param name="obj">Object to compare with</param>
+    /// <returns>True when the object is an equal option</returns>
+    public override bool Equals(object? obj) => obj is Option<T> other && Equals(other);
+
+    /// <summary>
+    /// Gets a hash code based on emptiness or held value
+    /// </summary>
+    /// <returns>Constant for empty options, otherwise the held value's hash code</returns>
+    public override int GetHashCode() => IsNone() ? 0 : EqualityComparer<T>.Default.GetHashCode(Data);
+
+    /// <summary>
+    /// Checks whether two options are equal
+    /// </summary>
+    /// <param name="left">Left option</param>
+    /// <param name="right">Right option</param>
+    /// <returns>True when both options are equal</returns>
+    public static bool operator ==(Option<T> left, Option<T> right) => left.Equals(right);
+
+    /// <summary>
+    /// Checks whether two options are not equal
+    /// </summary>
+    /// <param name="left">Left option</param>
+    /// <param name="right">Right option</param>
+    /// <returns>True when both options are not equal</returns>
+    public static bool operator !=(Option<T> left, Option<T> right) => !left.Equals(right);
 }
