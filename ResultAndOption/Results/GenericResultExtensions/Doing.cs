@@ -81,8 +81,7 @@ public static class Doing
             return Result.Fail(result.CustomError);
         }
 
-        Result actionResult = action(result.Data);
-        return result.ToSimpleResult();
+        return action(result.Data);
     }
 
     /// <summary>
@@ -105,10 +104,10 @@ public static class Doing
     public static Result Do<T>(this in Result<T> result, Action<T> function) where T : notnull
 
     {
-        if (result.Succeeded) 
+        if (result.Succeeded)
         {
-          function(result.Data);
-          return Result.Ok();
+            function(result.Data);
+            return Result.Ok();
         }
         return Result.Fail(result.CustomError);
     }

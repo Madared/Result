@@ -49,7 +49,7 @@ public static class Doing
         Result originalResult = await result;
         return originalResult.Do(mapper);
     }
-    
+
     /// <summary>
     /// Awaits the result and runs Do
     /// </summary>
@@ -72,6 +72,6 @@ public static class Doing
     public static async Task<Result> DoAsync(this Task<Result> result, IAsyncResultCommand resultCommand, CancellationToken? token = null)
     {
         Result awaited = await result;
-        return await awaited.DoAsync(resultCommand);
+        return await awaited.DoAsync(resultCommand, token);
     }
 }

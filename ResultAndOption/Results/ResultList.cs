@@ -21,7 +21,7 @@ public sealed class ResultList<T> where T : notnull
     private ResultList(List<CustomError> errors)
     {
         Successes = new List<T>();
-        Errors = errors;
+        Errors = new List<CustomError>(errors);
     }
 
     /// <summary>
@@ -101,7 +101,7 @@ public sealed class ResultList<T> where T : notnull
         where TOut : notnull => HasErrors()
         ? Result<TOut>.Fail(new MultipleCustomErrors(Errors))
         : function(Successes).ToResult(nullabilityCustomError);
-    
+
     /// <summary>
     /// Maps the results if no errors are found, and maps the nulls into a failed result with the specified error
     /// </summary>
@@ -112,7 +112,7 @@ public sealed class ResultList<T> where T : notnull
         where TOut : notnull => HasErrors()
         ? new ResultList<TOut>(Errors)
         : function(Successes).ToResultList();
-    
+
     /// <summary>
     /// Maps the results if no errors are found, and maps the nulls into a failed result with the specified error
     /// </summary>
@@ -123,12 +123,12 @@ public sealed class ResultList<T> where T : notnull
         ? Result<TOut>.Fail(new MultipleCustomErrors(Errors))
         : Result<TOut>.Ok(function(Successes));
 
-     /// <summary>
-        /// Maps the results if no errors are found, and maps the nulls into a failed result with the specified error
-        /// </summary>
-        /// <param name="function">The mapping function</param>
-        /// <typeparam name="TOut">the output type of the result list</typeparam>
-        /// <returns></returns>
+    /// <summary>
+    /// Maps the results if no errors are found, and maps the nulls into a failed result with the specified error
+    /// </summary>
+    /// <param name="function">The mapping function</param>
+    /// <typeparam name="TOut">the output type of the result list</typeparam>
+    /// <returns></returns>
     public Result<TOut> MapList<TOut>(Func<IEnumerable<T>, Result<TOut>> function) where TOut : notnull => HasErrors()
         ? Result<TOut>.Fail(new MultipleCustomErrors(Errors))
         : function(Successes);

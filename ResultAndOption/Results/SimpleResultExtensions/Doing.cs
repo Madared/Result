@@ -91,6 +91,6 @@ public static class Doing
             action();
         }
 
-        return Result.Ok();
+        return result.Failed ? Result.Fail(result.CustomError) : Result.Ok();
     }
 }
