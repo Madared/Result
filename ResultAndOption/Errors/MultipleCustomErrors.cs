@@ -16,7 +16,7 @@ public sealed record MultipleCustomErrors : CustomError
     /// <param name="errors"></param>
     public MultipleCustomErrors(IEnumerable<CustomError> errors)
     {
-        Errors = errors;
+        Errors = errors.ToList();
     }
 
     /// <summary>
@@ -25,7 +25,6 @@ public sealed record MultipleCustomErrors : CustomError
     public override string Message => string.Format("{0} : \n {1}",
         "The following Errors have occurred",
         Errors
-        .ToList()
             .Select(error => error.Message)
             .Pipe(errorMessages => string.Join(",\n", errorMessages)));
 }
