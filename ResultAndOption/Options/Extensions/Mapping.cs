@@ -15,7 +15,7 @@ public static class Mapping
     public static Option<TOut> Map<T, TOut>(this Option<T> option, Func<T, TOut> function)
         where T : notnull where TOut : notnull => option.IsNone()
         ? Option<TOut>.None()
-        : Option<TOut>.Some(function(option.Data));
+        : Option<TOut>.Maybe(function(option.Data));
 
     /// <summary>
     /// Maps the option into the new Option type returned by the function, foregoes calling the mapper if the option is
