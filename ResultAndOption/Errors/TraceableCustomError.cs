@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
 
 namespace ResultAndOption.Errors;
 
@@ -29,17 +28,29 @@ public abstract record TraceableCustomError : CustomError
 
     /// <summary>
     /// Private constructor which automatically populates the information fields of the traceable error
+    /// from the captured stack trace.
     /// </summary>
-    /// <param name="fileName"></param>
-    /// <param name="lineNumber"></param>
-    /// <param name="methodName"></param>
-    private TraceableCustomError([CallerFilePath] string fileName = "", [CallerLineNumber] int lineNumber = 0, [CallerMemberName] string methodName = "")
+    private TraceableCustomError()
     {
         Message = "";
-        LineNumber = lineNumber;
-        FileName = fileName;
-        MethodName = methodName;
         StackTrace = new StackTrace(true);
+        var (fileName, lineNumber, methodName) = ResolveCallerInfo(StackTrace);
+        FileName = fileName;
+        LineNumber = lineNumber;
+        MethodName = methodName;
+    }
+
+    private static (string FileName, int LineNumber, string MethodName) ResolveCallerInfo(StackTrace stackTrace)
+    {
+        var libraryAssembly = typeof(TraceableCustomError).Assembly;
+        foreach (var frame in stackTrace.GetFrames())
+        {
+            var method = frame.GetMethod();
+            if (method is null || method.IsConstructor) continue;
+            if (method.DeclaringType?.Assembly == libraryAssembly) continue;
+            return (frame.GetFileName() ?? "", frame.GetFileLineNumber(), method.Name);
+        }
+        return ("", 0, "");
     }
 
     /// <summary>
